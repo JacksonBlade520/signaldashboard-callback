@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#080808">
+  <title>Signal Dashboard — cTrader connection</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080808;color:#eee;font:16px system-ui,sans-serif;padding:24px}
+    main{max-width:440px;width:100%;padding:30px;border:1px solid #9c7629;border-radius:18px;background:#111;text-align:center}
+    h1{color:#d6ad55;font-size:22px;margin:0 0 12px}p{line-height:1.55;color:#c9c9c9}
+    a{display:inline-block;margin-top:14px;padding:13px 20px;border-radius:10px;background:#c99a38;color:#090909;text-decoration:none;font-weight:700}
+    #status{margin-top:18px}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Signal Dashboard</h1>
+  <p id="status">Returning to the app…</p>
+  <a id="open" href="#" hidden>Open Signal Dashboard</a>
+</main>
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  const get = key => params.get(key) || hash.get(key) || "";
+  const code = get("code");
+  const state = get("state");
+  const error = get("error");
+  const description = get("error_description");
+  const status = document.getElementById("status");
+  const link = document.getElementById("open");
+
+  if (error) {
+    status.textContent = "cTrader authorization failed: " + (description || error);
+    return;
+  }
+  if (!code) {
+    status.textContent = "No authorization code was received. Return to Signal Dashboard and try connecting again.";
+    return;
+  }
+
+  const target = "com.signaldashboard.app://ctrader/callback?code=" +
+    encodeURIComponent(code) + (state ? "&state=" + encodeURIComponent(state) : "");
+  link.href = target;
+  link.hidden = false;
+  status.textContent = "Authorization received. If the app does not open automatically, tap the button below.";
+  history.replaceState(null, "", location.pathname);
+  location.replace(target);
+})();
+</script>
+</body>
+</html>
